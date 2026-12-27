@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KJUSK – Persönlichkeit</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 25px 18px 50px;
+  background: #050914;
+  color: #eaf3ff;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+}
+
+.back {
+  color: #65b5ff;
+  text-decoration: none;
+}
+
+h1 {
+  color: #42a5ff;
+  margin-top: 30px;
+}
+
+.intro {
+  color: #91aaca;
+  line-height: 1.5;
+}
+
+.setting {
+  background: #091426;
+  border: 1px solid #24558a;
+  border-radius: 15px;
+  padding: 18px;
+  margin: 16px 0;
+}
+
+.setting-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.setting h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.value {
+  color: #42a5ff;
+  font-weight: bold;
+  min-width: 48px;
+  text-align: right;
+}
+
+.description {
+  color: #91aaca;
+  font-size: 14px;
+  margin: 10px 0 16px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: #168cff;
+  cursor: pointer;
+}
+
+.save-status {
+  color: #65b5ff;
+  text-align: center;
+  margin-top: 25px;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<a class="back" href="einstellungen.html">
+← Zurück zu den Einstellungen
+</a>
+
+<h1>Kjusk Persönlichkeit</h1>
+
+<p class="intro">
+Hier bestimmst du, wie Kjusk mit dir spricht und auf dich reagiert.
+Du kannst alle Werte jederzeit verändern.
+</p>
+
+<div id="settings"></div>
+
+<p class="save-status" id="saveStatus">
+Deine Einstellungen werden automatisch gespeichert.
+</p>
+
+</div>
+
+<script>
+const eigenschaften = [
+  {
+    name: "Freundlichkeit",
+    beschreibung: "Wie herzlich, freundlich und hilfsbereit Kjusk sein soll.",
+    wert: 75
+  },
+  {
+    name: "Humor",
+    beschreibung: "Wie oft und wie stark Kjusk Witze machen soll.",
+    wert: 60
+  },
+  {
+    name: "Frechheit",
+    beschreibung: "Wie locker, frech und provokant Kjusk auftreten darf.",
+    wert: 45
+  },
+  {
+    name: "Sachlichkeit",
+    beschreibung: "Wie logisch, sachlich und professionell Kjusk antwortet.",
+    wert: 70
+  },
+  {
+    name: "Empathie",
+    beschreibung: "Wie verständnisvoll und einfühlsam Kjusk reagiert.",
+    wert: 75
+  },
+  {
+    name: "Kreativität",
+    beschreibung: "Wie einfallsreich und fantasievoll Kjusk denkt.",
+    wert: 65
+  },
+  {
+    name: "Direktheit",
+    beschreibung: "Wie offen und unverblümt Kjusk seine Meinung sagt.",
+    wert: 60
+  }
+];
+
+const speicherName = "kjusk_persoenlichkeit";
+
+let gespeicherteWerte = {};
+
+try {
+  gespeicherteWerte = JSON.parse(
+    localStorage.getItem(speicherName)
+  ) || {};
+} catch (fehler) {
+  gespeicherteWerte = {};
+}
+
+const bereich = document.getElementById("settings");
+const status = document.getElementById("saveStatus");
+
+eigenschaften.forEach((eigenschaft, index) => {
+  const gespeicherterWert = gespeicherteWerte[eigenschaft.name];
+
+  const startWert = Number.isFinite(gespeicherterWert)
+    ? Math.max(0, Math.min(100, gespeicherterWert))
+    : eigenschaft.wert;
+
+  const karte = document.createElement("section");
+  karte.className = "setting";
+
+  const titel = document.createElement("div");
+  titel.className = "setting-header";
+
+  const ueberschrift = document.createElement("h2");
+  ueberschrift.textContent = eigenschaft.name;
+
+  const anzeige = document.createElement("span");
+  anzeige.className = "value";
+  anzeige.textContent = startWert + " %";
+
+  titel.append(ueberschrift, anzeige);
+
+  const beschreibung = document.createElement("p");
+  beschreibung.className = "description";
+  beschreibung.textContent = eigenschaft.beschreibung;
+
+  const regler = document.createElement("input");
+  regler.type = "range";
+  regler.min = 0;
+  regler.max = 100;
+  regler.step = 1;
+  regler.value = startWert;
+  regler.setAttribute(
+    "aria-label",
+    eigenschaft.name
+  );
+
+  regler.addEventListener("input", () => {
+    const wert = Number(regler.value);
+
+    anzeige.textContent = wert + " %";
+
+    gespeicherteWerte[eigenschaft.name] = wert;
+
+    try {
+      localStorage.setItem(
+        speicherName,
+        JSON.stringify(gespeicherteWerte)
+      );
+
+      status.textContent = "✓ Einstellungen gespeichert";
+    } catch (fehler) {
+      status.textContent =
+        "Speichern ist in diesem Browser nicht möglich.";
+    }
+  });
+
+  karte.append(titel, beschreibung, regler);
+  bereich.appendChild(karte);
+});
+</script>
+
+</body>
+</html>
