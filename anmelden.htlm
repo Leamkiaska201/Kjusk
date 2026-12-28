@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KJUSK – Anmeldung</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #050914;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .login {
+      width: 100%;
+      max-width: 390px;
+      padding: 30px;
+      background: #0c1629;
+      border: 1px solid #153b70;
+      border-radius: 20px;
+      box-shadow: 0 0 35px #0066ff22;
+    }
+
+    h1 {
+      text-align: center;
+      color: #43a5ff;
+      margin-bottom: 8px;
+      letter-spacing: 3px;
+    }
+
+    p {
+      text-align: center;
+      color: #aabbd2;
+      line-height: 1.6;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-top: 15px;
+      border-radius: 10px;
+      border: 1px solid #254b7d;
+      background: #071020;
+      color: white;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      margin-top: 18px;
+      border: none;
+      border-radius: 10px;
+      background: #087cff;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+    }
+
+    #status {
+      margin-top: 20px;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="login">
+    <h1>KJUSK</h1>
+
+    <p>
+      Willkommen zurück!<br>
+      Melde dich mit deiner E-Mail-Adresse an.
+    </p>
+
+    <form id="emailForm">
+      <input
+        id="email"
+        type="email"
+        placeholder="Deine E-Mail-Adresse"
+        autocomplete="email"
+        required
+      >
+
+      <button id="sendButton" type="submit">
+        Anmeldelink senden
+      </button>
+    </form>
+
+    <p id="status">
+      Du erhältst einen Link per E-Mail.
+    </p>
+  </div>
+
+  <script type="module">
+    import { supabase } from "./auth.js";
+
+    const emailForm = document.getElementById("emailForm");
+    const emailInput = document.getElementById("email");
+    const sendButton = document.getElementById("sendButton");
+    const status = document.getElementById("status");
+
+    // Bereits angemeldete Benutzer weiterleiten
+    const { data } = await supabase.auth.getSession();
+
+    if (data.session) {
+      window.location.replace("index.html");
+    }
+
+    // Anmeldelink anfordern
+    emailForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const email = emailInput.value.trim();
+
+      sendButton.disabled = true;
+      status.textContent = "Dein Anmeldelink wird angefordert ...";
+
+      const redirectUrl = new URL(
+        "./index.html",
+        window.location.href
+      ).href;
+
+      const { error } = await supabase.auth.signInWithOtp({
+        email: email,
+
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: redirectUrl
+        }
+      });
+
+      sendButton.disabled = false;
+
+      if (error) {
+        status.textContent =
+          "Fehler: " + error.message;
+        return;
+      }
+
+      status.textContent =
+        "Anmeldelink angefordert! Öffne deine E-Mail und tippe auf den Link, um Kjusk zu öffnen.";
+    });
+  </script>
+
+</body>
+</html>
