@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050914">
+<title>KJUSK – Deine KI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #050914;
+  color: #eaf3ff;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px;
+  border-bottom: 1px solid #18375d;
+  background: #080f1e;
+}
+
+.logo {
+  color: #42a5ff;
+  font-size: 25px;
+  font-weight: bold;
+  letter-spacing: 3px;
+}
+
+.settings {
+  background: #102744;
+  border: 1px solid #287ac0;
+  color: #8bcaff;
+  padding: 11px 15px;
+  border-radius: 10px;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.settings:active {
+  background: #194879;
+}
+
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 25px 18px;
+}
+
+.orb {
+  width: 115px;
+  height: 115px;
+  margin: 35px auto 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #8bd5ff, #1685ff 45%, #061b48 75%);
+  box-shadow: 0 0 35px #087cff99, 0 0 75px #087cff44;
+  animation: glow 3s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 25px #087cff66; }
+  to { box-shadow: 0 0 55px #168bffcc; }
+}
+
+h1 {
+  text-align: center;
+  color: #62b8ff;
+  font-size: 27px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #829bb9;
+  margin-bottom: 30px;
+}
+
+.chat {
+  min-height: 250px;
+  padding: 17px;
+  border: 1px solid #1c4775;
+  border-radius: 15px;
+  background: #091426;
+  margin-bottom: 15px;
+}
+
+.message {
+  padding: 12px 14px;
+  margin: 10px 0;
+  border-radius: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.kjusk {
+  background: #102b49;
+  border-left: 3px solid #42a5ff;
+}
+
+.user {
+  background: #172033;
+  border-right: 3px solid #778ca8;
+  text-align: right;
+}
+
+.input-area {
+  display: flex;
+  gap: 9px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border-radius: 12px;
+  border: 1px solid #24558a;
+  background: #0b1729;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  cursor: pointer;
+}
+
+.send {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 12px;
+  background: #1685e8;
+  color: white;
+  font-weight: bold;
+}
+
+.send:active {
+  background: #0864b8;
+}
+
+footer {
+  text-align: center;
+  color: #526984;
+  font-size: 12px;
+  padding: 30px 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">KJUSK</div>
+
+  <a class="settings" href="einstellungen.html">
+    ⚙ Einstellungen
+  </a>
+</header>
+
+<main>
+
+  <div class="orb"></div>
+
+  <h1>Ich bin Kjusk.</h1>
+  <p class="subtitle">
+    Deine persönliche KI. Immer bereit.
+  </p>
+
+  <div class="chat" id="chat">
+    <div class="message kjusk">
+      Hallo! Schön, dass du da bist. Was machen wir heute?
+    </div>
+  </div>
+
+  <form class="input-area" id="chatForm">
+    <input
+      type="text"
+      id="userInput"
+      placeholder="Schreib Kjusk eine Nachricht..."
+      autocomplete="off"
+      required
+    >
+    <button class="send" type="submit">Senden</button>
+  </form>
+
+</main>
+
+<footer>
+  KJUSK – Deine KI. Deine Regeln.
+</footer>
+
+<script>
+const form = document.getElementById("chatForm");
+const input = document.getElementById("userInput");
+const chat = document.getElementById("chat");
+
+form.addEventListener("submit", function(event) {
+  event.preventDefault();
+
+  const message = input.value.trim();
+
+  if (!message) return;
+
+  const userMessage = document.createElement("div");
+  userMessage.className = "message user";
+  userMessage.textContent = message;
+  chat.appendChild(userMessage);
+
+  const reply = document.createElement("div");
+  reply.className = "message kjusk";
+  reply.textContent =
+    "Deine Nachricht ist angekommen! Meine echte KI-Verbindung bauen wir als Nächstes ein.";
+
+  chat.appendChild(reply);
+
+  input.value = "";
+  chat.scrollTop = chat.scrollHeight;
+});
+</script>
+
+</body>
+</html>
