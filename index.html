@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KJUSK – Deine KI</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #050914;
+      color: #fff;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 22px;
+      border-bottom: 1px solid #142b4b;
+    }
+
+    .logo {
+      color: #48aaff;
+      font-size: 25px;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    .header-buttons {
+      display: flex;
+      gap: 9px;
+    }
+
+    .header-buttons a,
+    .header-buttons button {
+      background: #0c1b31;
+      color: #b9dcff;
+      border: 1px solid #24558a;
+      border-radius: 9px;
+      padding: 10px 12px;
+      text-decoration: none;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    main {
+      max-width: 850px;
+      margin: auto;
+      padding: 35px 18px;
+    }
+
+    .welcome {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .welcome h1 {
+      font-size: 30px;
+      color: #53adff;
+      margin-bottom: 8px;
+    }
+
+    .welcome p {
+      color: #a6b9d1;
+    }
+
+    .orb {
+      width: 125px;
+      height: 125px;
+      margin: 28px auto;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #a5e5ff, #1689ff 40%, #06245e 75%);
+      box-shadow: 0 0 25px #1689ff, 0 0 65px #0755b8;
+      animation: pulse 3s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 0 25px #1689ff, 0 0 65px #0755b8;
+      }
+      50% {
+        transform: scale(1.06);
+        box-shadow: 0 0 38px #1689ff, 0 0 85px #0755b8;
+      }
+    }
+
+    .chat {
+      background: #0a1425;
+      border: 1px solid #183b65;
+      border-radius: 17px;
+      padding: 20px;
+      min-height: 300px;
+      box-shadow: 0 0 30px #0066ff12;
+    }
+
+    #messages {
+      min-height: 210px;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .message {
+      padding: 12px 15px;
+      margin: 10px 0;
+      border-radius: 12px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .user {
+      background: #123d6c;
+      margin-left: 35px;
+      text-align: right;
+    }
+
+    .bot {
+      background: #101f35;
+      margin-right: 35px;
+      border: 1px solid #1b426c;
+    }
+
+    .input-area {
+      display: flex;
+      gap: 9px;
+      margin-top: 15px;
+    }
+
+    .input-area input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #24558a;
+      border-radius: 10px;
+      background: #050d19;
+      color: white;
+      font-size: 16px;
+    }
+
+    .input-area button {
+      padding: 12px 18px;
+      background: #087cff;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #61758f;
+      font-size: 12px;
+    }
+
+    @media (max-width: 480px) {
+      header {
+        padding: 14px 12px;
+      }
+
+      .logo {
+        font-size: 21px;
+      }
+
+      .header-buttons a,
+      .header-buttons button {
+        padding: 9px;
+        font-size: 12px;
+      }
+
+      .welcome h1 {
+        font-size: 25px;
+      }
+
+      .input-area button {
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="logo">KJUSK</div>
+
+    <div class="header-buttons">
+      <a href="einstellungen.html">Einstellungen</a>
+      <button id="logoutButton">Abmelden</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h1>Dein KI-Begleiter</h1>
+      <p>Intelligent. Persönlich. Immer bereit.</p>
+
+      <div class="orb"></div>
+
+      <p>Hey! Ich bin Kjusk. Was machen wir heute?</p>
+    </section>
+
+    <section class="chat">
+      <div id="messages">
+        <div class="message bot">
+          Hallo! Schön, dass du wieder da bist. Wie kann ich dir helfen?
+        </div>
+      </div>
+
+      <form class="input-area" id="chatForm">
+        <input
+          id="chatInput"
+          type="text"
+          placeholder="Schreib Kjusk eine Nachricht ..."
+          autocomplete="off"
+          required
+        >
+        <button type="submit">Senden</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    KJUSK – Deine persönliche KI
+  </footer>
+
+  <script type="module">
+    import { supabase } from "./auth.js";
+
+    // Prüfen, ob eine gültige Anmeldung besteht
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error || !data.session) {
+      window.location.replace("anmelden.html");
+    }
+
+    // Abmelden
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) {
+        alert("Abmelden fehlgeschlagen: " + error.message);
+        return;
+      }
+
+      window.location.replace("anmelden.html");
+    });
+
+    // Chat-Demo
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const messages = document.getElementById("messages");
+
+    chatForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const message = chatInput.value.trim();
+
+      if (!message) return;
+
+      const userMessage = document.createElement("div");
+      userMessage.className = "message user";
+      userMessage.textContent = message;
+      messages.appendChild(userMessage);
+
+      chatInput.value = "";
+
+      const botMessage = document.createElement("div");
+      botMessage.className = "message bot";
+      botMessage.textContent =
+        "Deine Nachricht ist angekommen! Ich bin momentan noch im Aufbau und werde bald mit einer echten KI verbunden.";
+
+      messages.appendChild(botMessage);
+      messages.scrollTop = messages.scrollHeight;
+    });
+  </script>
+
+</body>
+</html>
